@@ -7,11 +7,10 @@ from shutil import copy2
 from datetime import datetime, timezone
 from pathlib import Path
 
+from site_files import SITE_FILES
+
 REPOSITORY = 'kang-png/YxModDll-Static'
 CHANNELS = {'x64': 'x64/YxModDll-x64.dll', 'x32': 'YxModDll.dll'}
-SITE_FILES = ('index.html', 'site.css', 'site.js', 'favicon.svg', 'site-background.jpg',
-              'install-guide-x64.png', 'install-guide.png', 'support-qr.jpg', 'invite.html',
-              'history.html', 'history.css', 'history.js', 'history-versions.json')
 HASH = re.compile(r'^[0-9a-f]{40}$')
 RAW = re.compile(r'^:\d{6} \d{6} [0-9a-f]{40} ([0-9a-f]{40}) [AM]\t(.+)$')
 
@@ -96,7 +95,9 @@ def main():
     result = build(repository, args.ref, seed)
     write_catalog(result, outputs)
     for name in SITE_FILES:
-        copy2(repository / 'docs' / name, repository / name)
+        target = repository / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(repository / 'docs' / name, target)
     print('Published DLL history: ' + ', '.join(
         f'{key}={len(channel["versions"])}' for key, channel in result['channels'].items()))
 

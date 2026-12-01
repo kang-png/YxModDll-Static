@@ -4,49 +4,49 @@
   const routes = [{id: 'direct', key: 'routeDirect', prefix: ''}, {id: 'mirror', key: 'routeMirror', prefix: 'https://gh-proxy.com/'}];
   const text = {
     zh: {
-      pageTitle: '历史版本 · YxMod', skip: '跳到版本列表', backHome: '返回官网下载', language: '语言',
-      title: '找到你想用的那一版。', intro: '按发布日期选择，直接下载旧版 Mod DLL。',
-      installNote: '请先安装对应位数的完整 YxMod，再退出游戏，将 DLL 覆盖到 Human.exe 同级目录。保持原文件名；配套组件不同的版本可能需要完整安装包。',
-      flagTitle: '保留旧版，先暂停自动更新。', flagBefore: '启动前在 Human.exe 同级目录创建空文件',
-      flagAfter: '，避免被更新回最新版。确认文件名不是 skip_update.flag.txt；删除标记即可恢复更新。离线补齐和运行环境自动修复仍然有效。',
-      listTitle: '历史版本', searchLabel: '搜索日期或构建号', routeLabel: '下载线路', routeAuto: '自动选择', routeDirect: 'GitHub 直连', routeMirror: 'GH-Proxy 镜像',
-      routeNote: '自动模式会探测直连和镜像，选择可用线路；下载失败自动换线，保存前核对文件内容。',
-      cancel: '取消下载', loading: '正在读取版本列表…', retry: '重新读取', loadMore: '显示更多版本 ↓',
-      refresh: '刷新列表 ↻', catalogChecking: '正在自动检查版本清单更新…', catalogUpdated: '已检查更新 · 清单最新发布时间：{date} GMT+8', catalogOffline: '暂时无法读取远端清单，当前显示页面自带的版本。',
-      footer: 'Human Fall Flat 娱乐模组 · 历史版本仅提供 Mod DLL', backTop: '回到顶部 ↑',
-      count: '{shown} / {total} 个版本', build: '构建 {build}', latest: '最新发布', download: '下载 DLL ↓',
+      helpLink: '如何保留旧版', replaceTitle: '替换 DLL', pageTitle: '历史版本 · YxMod', skip: '跳到版本列表', backHome: '返回下载', language: '语言',
+      title: '历史版本', intro: '按日期或构建号查找以前发布的 Mod DLL。',
+      installNote: '先安装对应位数的完整 YxMod，退出游戏，再把下载的 DLL 放到 Human.exe 旁边，保留原文件名。配套组件有差异时需要完整安装包。',
+      flagTitle: '保留旧版', flagBefore: '在 Human.exe 旁新建一个空文件，命名为',
+      flagAfter: '。确认末尾没有 .txt。删除这个文件就会恢复更新，离线补齐和运行环境修复仍然有效。',
+      listTitle: '版本列表', searchLabel: '搜索日期或构建号', routeLabel: '下载线路', routeAuto: '自动选择', routeDirect: 'GitHub 直连', routeMirror: 'GH-Proxy 镜像',
+      routeNote: '自动模式会尝试直连和镜像，失败时换线，保存前核对文件内容。',
+      cancel: '取消下载', loading: '正在读取版本列表…', retry: '重新读取', loadMore: '显示更多版本',
+      refresh: '刷新列表', catalogChecking: '正在自动检查版本清单更新…', catalogUpdated: '已检查更新 · 清单最新发布时间：{date} GMT+8', catalogOffline: '暂时无法读取远端清单，当前显示页面自带的版本。',
+      footer: 'Human Fall Flat 娱乐模组 · 历史版本仅提供 Mod DLL', backTop: '回到顶部',
+      count: '{shown} / {total} 个版本', build: '构建 {build}', latest: '最新发布', download: '下载 DLL',
       empty: '没有匹配的版本，请更换搜索条件。', listError: '版本列表读取失败，请重新读取。', choosing: '正在探测下载线路…',
       downloading: '正在通过{route}下载 · {size}', verifying: '下载完成，正在校验文件…', saved: '文件校验通过，已开始保存 {file}（{route}）。',
       switching: '{route}下载失败，正在切换备用线路…', failed: '下载失败。请稍后重试，或手动切换下载线路。', cancelled: '已取消下载。'
     },
     en: {
-      pageTitle: 'Version history · YxMod', skip: 'Skip to versions', backHome: 'Back to downloads', language: 'Language',
-      title: 'Find the version you want.', intro: 'Browse release dates. Download an older Mod DLL right here.',
+      helpLink: 'How to keep an older version', replaceTitle: 'Install the DLL', pageTitle: 'Version history · YxMod', skip: 'Skip to versions', backHome: 'Downloads', language: 'Language',
+      title: 'Version history', intro: 'Find a previously released Mod DLL by date or build number.',
       installNote: 'Install the complete YxMod package for your architecture first. Close the game, then replace the DLL beside Human.exe, keeping its original name. Versions with different companion components may need a complete package.',
-      flagTitle: 'Pause updates to keep an older version.', flagBefore: 'Before launching, create an empty file beside Human.exe named',
+      flagTitle: 'Keep an older version', flagBefore: 'Before launching, create an empty file beside Human.exe named',
       flagAfter: '. Make sure it is not named skip_update.flag.txt. Delete the flag to resume updates. Offline restoration and automatic runtime repair still work.',
-      listTitle: 'Version history', searchLabel: 'Search date or build', routeLabel: 'Download route', routeAuto: 'Automatic', routeDirect: 'GitHub direct', routeMirror: 'GH-Proxy mirror',
+      listTitle: 'Releases', searchLabel: 'Search date or build', routeLabel: 'Download route', routeAuto: 'Automatic', routeDirect: 'GitHub direct', routeMirror: 'GH-Proxy mirror',
       routeNote: 'Automatic mode checks direct and mirror connections, switches routes on failure, and verifies the file before saving.',
-      cancel: 'Cancel', loading: 'Loading versions…', retry: 'Reload versions', loadMore: 'Show more versions ↓',
-      refresh: 'Refresh ↻', catalogChecking: 'Checking for version list updates…', catalogUpdated: 'Update check complete · Latest release: {date} GMT+8', catalogOffline: 'The remote list is unavailable. Showing the versions included with this page.',
-      footer: 'Human Fall Flat fun mod · Mod DLL downloads only', backTop: 'Back to top ↑',
-      count: '{shown} / {total} versions', build: 'Build {build}', latest: 'Latest release', download: 'Download DLL ↓',
+      cancel: 'Cancel', loading: 'Loading versions…', retry: 'Reload versions', loadMore: 'Show more versions',
+      refresh: 'Refresh', catalogChecking: 'Checking for version list updates…', catalogUpdated: 'Update check complete · Latest release: {date} GMT+8', catalogOffline: 'The remote list is unavailable. Showing the versions included with this page.',
+      footer: 'Human Fall Flat fun mod · Mod DLL downloads only', backTop: 'Back to top',
+      count: '{shown} / {total} versions', build: 'Build {build}', latest: 'Latest release', download: 'Download DLL',
       empty: 'No matching versions. Try another search.', listError: 'Could not load the version list. Please reload it.', choosing: 'Checking download routes…',
       downloading: 'Downloading via {route} · {size}', verifying: 'Download complete. Verifying the file…', saved: 'File verified. Saving {file} ({route}).',
       switching: '{route} failed. Trying the other route…', failed: 'Download failed. Try again later or choose another route.', cancelled: 'Download cancelled.'
     },
     ko: {
-      pageTitle: '이전 버전 · YxMod', skip: '버전 목록으로 이동', backHome: '다운로드로 돌아가기', language: '언어',
-      title: '원하는 버전을 찾아보세요.', intro: '배포 날짜를 확인하고 이전 모드 DLL을 바로 다운로드하세요.',
+      helpLink: '이전 버전을 유지하는 방법', replaceTitle: 'DLL 교체', pageTitle: '이전 버전 · YxMod', skip: '버전 목록으로 이동', backHome: '다운로드', language: '언어',
+      title: '이전 버전', intro: '배포 날짜를 확인하고 이전 모드 DLL을 바로 다운로드하세요.',
       installNote: '먼저 비트 수에 맞는 전체 YxMod 패키지를 설치하세요. 게임을 종료하고 Human.exe 옆의 DLL을 원래 이름 그대로 교체하세요. 관련 구성 요소가 다른 버전은 전체 패키지가 필요할 수 있습니다.',
-      flagTitle: '이전 버전을 유지하려면 업데이트를 멈추세요.', flagBefore: '실행 전에 Human.exe 옆에 다음 이름의 빈 파일을 만드세요:',
+      flagTitle: '이전 버전 유지', flagBefore: '실행 전에 Human.exe 옆에 다음 이름의 빈 파일을 만드세요:',
       flagAfter: '. 파일 이름이 skip_update.flag.txt가 아닌지 확인하세요. 삭제하면 업데이트가 다시 시작됩니다. 오프라인 복원과 실행 환경 자동 복구는 계속 작동합니다.',
-      listTitle: '이전 버전', searchLabel: '날짜 또는 빌드 검색', routeLabel: '다운로드 경로', routeAuto: '자동 선택', routeDirect: 'GitHub 직접 연결', routeMirror: 'GH-Proxy 미러',
+      listTitle: '버전 목록', searchLabel: '날짜 또는 빌드 검색', routeLabel: '다운로드 경로', routeAuto: '자동 선택', routeDirect: 'GitHub 직접 연결', routeMirror: 'GH-Proxy 미러',
       routeNote: '자동 모드는 직접 연결과 미러를 확인하고, 실패하면 경로를 변경하며, 저장 전에 파일을 검증합니다.',
-      cancel: '취소', loading: '버전 목록 불러오는 중…', retry: '다시 불러오기', loadMore: '이전 버전 더 보기 ↓',
-      refresh: '새로고침 ↻', catalogChecking: '버전 목록 업데이트 확인 중…', catalogUpdated: '업데이트 확인 완료 · 최신 배포: {date} GMT+8', catalogOffline: '원격 목록을 읽을 수 없어 페이지에 포함된 버전을 표시합니다.',
-      footer: 'Human Fall Flat 모드 · 모드 DLL만 다운로드', backTop: '맨 위로 ↑',
-      count: '{shown} / {total}개 버전', build: '빌드 {build}', latest: '최신 배포', download: 'DLL 다운로드 ↓',
+      cancel: '취소', loading: '버전 목록 불러오는 중…', retry: '다시 불러오기', loadMore: '이전 버전 더 보기',
+      refresh: '새로고침', catalogChecking: '버전 목록 업데이트 확인 중…', catalogUpdated: '업데이트 확인 완료 · 최신 배포: {date} GMT+8', catalogOffline: '원격 목록을 읽을 수 없어 페이지에 포함된 버전을 표시합니다.',
+      footer: 'Human Fall Flat 모드 · 모드 DLL만 다운로드', backTop: '맨 위로',
+      count: '{shown} / {total}개 버전', build: '빌드 {build}', latest: '최신 배포', download: 'DLL 다운로드',
       empty: '일치하는 버전이 없습니다. 검색어를 바꿔보세요.', listError: '버전 목록을 불러오지 못했습니다. 다시 시도하세요.', choosing: '다운로드 경로 확인 중…',
       downloading: '{route} 다운로드 중 · {size}', verifying: '다운로드 완료. 파일 검증 중…', saved: '검증 완료. {file} 저장 중 ({route}).',
       switching: '{route} 실패. 다른 경로로 전환 중…', failed: '다운로드에 실패했습니다. 나중에 다시 시도하거나 다른 경로를 선택하세요.', cancelled: '다운로드가 취소되었습니다.'
@@ -94,6 +94,7 @@
   }
 
   function saveQuery() {
+    if (location.protocol === 'file:') return;
     const target = new URL(location.href);
     target.searchParams.set('lang', language); target.searchParams.set('arch', architecture);
     history.replaceState(null, '', target);
@@ -119,7 +120,7 @@
       const hash = document.createElement('code'); hash.textContent = version.commit.slice(0, 7);
       details.append(`${channels[architecture].filename} · `, hash);
       info.append(title, details);
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'button button-blue version-download';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'button button-outline version-download';
       button.textContent = t('download'); button.disabled = Boolean(activeDownload);
       button.setAttribute('aria-label', `${t('download')} · ${architecture} · ${dateParts[0]} ${dateParts[1]} · ${version.build.slice(0, 7)}`);
       const channel = architecture;

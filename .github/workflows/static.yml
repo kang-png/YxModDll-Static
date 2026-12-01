@@ -11,6 +11,7 @@ on:
       - 'YxModDll.dll'
       - '.github/workflows/static.yml'
       - '.github/scripts/check-site.py'
+      - '.github/scripts/site_files.py'
       - '.github/scripts/build-version-history.py'
 
   # Allows you to run this workflow manually from the Actions tab

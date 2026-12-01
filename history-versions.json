@@ -1,11 +1,95 @@
 {
   "schema": 1,
   "repository": "kang-png/YxModDll-Static",
-  "updated": "2026-11-06T05:17:43Z",
+  "updated": "2026-11-25T16:47:43Z",
   "channels": {
     "x64": {
       "path": "x64/YxModDll-x64.dll",
       "versions": [
+        {
+          "commit": "25c3e15f48f1e28a44193fc20b8de35a5d8af85f",
+          "date": "2026-11-25T16:47:43Z",
+          "title": "发布 YxMod x64 4fafdc94335ecd2d22c9fad643afc27d7dd20725",
+          "blob": "8a1b6451059305d798a3e266e144324ab70f5048",
+          "build": "4fafdc94335ecd2d22c9fad643afc27d7dd20725"
+        },
+        {
+          "commit": "40284e2440797427b37ea3f998a5d4c710313238",
+          "date": "2026-11-20T20:16:35Z",
+          "title": "发布 YxMod x64 5e422993941e8109c16c8bd0bbe782268d938331",
+          "blob": "3627478ab05497ceb480b9aae09c23ebeb5ed6b6",
+          "build": "5e422993941e8109c16c8bd0bbe782268d938331"
+        },
+        {
+          "commit": "f3ec26e5a0baf907255505fd5fd9b16e222c5311",
+          "date": "2026-11-18T08:42:05Z",
+          "title": "发布 YxMod x64 8237758d86d7b2f05a554c06846d314a14dc39f1",
+          "blob": "ccbffebc33a1eb5e17828533ec3c1bb6556491f6",
+          "build": "8237758d86d7b2f05a554c06846d314a14dc39f1"
+        },
+        {
+          "commit": "9c6f94ab712b322db8df09d6e279760f53b97438",
+          "date": "2026-11-17T15:42:07Z",
+          "title": "发布 YxMod x64 c30a8aeee641c399674d47f45ad6824302160998",
+          "blob": "9df9d3479fc24d0a1dbd34b5c76f6d9af8835221",
+          "build": "c30a8aeee641c399674d47f45ad6824302160998"
+        },
+        {
+          "commit": "45e29d1c1141a1e937d26c98bf55b5099c92e147",
+          "date": "2026-11-16T16:05:26Z",
+          "title": "发布 YxMod x64 3333381d34c79ce209d07cbfab8a6684dc3c2e83",
+          "blob": "763846a5c11296150e01fa0ee8001a112ba414c2",
+          "build": "3333381d34c79ce209d07cbfab8a6684dc3c2e83"
+        },
+        {
+          "commit": "a1f4ea866bfae250a37cfbc6b4956739a521369d",
+          "date": "2026-11-13T05:45:36Z",
+          "title": "发布 YxMod x64 c846d2477a35d61f7900da2a5638e35dc30fd359",
+          "blob": "d1b1de3751ea26318e3508cc9846c49ab353c281",
+          "build": "c846d2477a35d61f7900da2a5638e35dc30fd359"
+        },
+        {
+          "commit": "f13b43144c3201a8f81be5c842f4caf7c48fa564",
+          "date": "2026-11-13T05:41:08Z",
+          "title": "发布 YxMod x64 3457969a82b11c7b9035ec97a81a6afc51454447",
+          "blob": "a31f659f0160d6013f24eb212fe7688c04220924",
+          "build": "3457969a82b11c7b9035ec97a81a6afc51454447"
+        },
+        {
+          "commit": "6d7727fdd70b2113c9b41291ba9d3ec697977ca6",
+          "date": "2026-11-09T16:52:49Z",
+          "title": "发布 YxMod x64 111d96742f381e9da521fe500218039e62649151",
+          "blob": "4bbeb585815182d7f816909198dfa8d620788840",
+          "build": "111d96742f381e9da521fe500218039e62649151"
+        },
+        {
+          "commit": "065425915745ce4566814841dca716e76d7112f7",
+          "date": "2026-11-08T05:42:51Z",
+          "title": "发布 YxMod x64 8a01e42c3ef49acd6aeb4f22644efe3ee6cf86d3",
+          "blob": "b47028d45d41215bb5c1d689da07ae9fc3fb6284",
+          "build": "8a01e42c3ef49acd6aeb4f22644efe3ee6cf86d3"
+        },
+        {
+          "commit": "28b454836ef8f33cdbf033c4772696e15a936790",
+          "date": "2026-11-07T12:53:54Z",
+          "title": "发布 YxMod x64 b0a76089723ec88542d500b0033a5b2797ae7845",
+          "blob": "96728425827061b27767a7f8d62f88b607f531d6",
+          "build": "b0a76089723ec88542d500b0033a5b2797ae7845"
+        },
+        {
+          "commit": "a8c40fa186b274dc36b1d93d05756b736b329ec6",
+          "date": "2026-11-06T12:40:51Z",
+          "title": "发布 YxMod x64 8eb696552cb0eecd6368010318266120f90c1a0f",
+          "blob": "14c1a4b2a1b039453f7cefbdcca0eef75933b723",
+          "build": "8eb696552cb0eecd6368010318266120f90c1a0f"
+        },
+        {
+          "commit": "1228bf425842a4f67cfa491a6fd1ee8d9b1c36eb",
+          "date": "2026-11-06T12:27:53Z",
+          "title": "发布 YxMod x64 8eb696552cb0eecd6368010318266120f90c1a0f",
+          "blob": "eacf28053734ea7952acf995fd2b2907aecd6d70",
+          "build": "8eb696552cb0eecd6368010318266120f90c1a0f"
+        },
         {
           "commit": "181ebb171b3e6b51deb0c05b81e478a888e1ceaf",
           "date": "2026-11-06T05:17:43Z",

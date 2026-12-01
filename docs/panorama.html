@@ -1,430 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>YxMod 全景图预览</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf6">
+<title>全景图预览 · YxMod</title>
 <style>
-    :root {
-        color-scheme: light;
-        --bg: #eaf3ff;
-        --panel: rgba(255, 255, 255, 0.92);
-        --text: #18314d;
-        --muted: #5e748e;
-        --primary: #2f7cf6;
-        --primary-2: #25b27c;
-        --primary-3: #2bc7d9;
-        --border: rgba(74, 138, 200, 0.18);
-        --shadow: 0 24px 60px rgba(24, 49, 77, 0.12);
-    }
-
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        position: relative;
-        margin: 0;
-        min-height: 100vh;
-        padding: 20px;
-        overflow: hidden;
-        font-family: "Segoe UI", "Noto Sans KR", "PingFang SC", "Microsoft YaHei", sans-serif;
-        color: var(--text);
-        background: linear-gradient(135deg, #f5fbff 0%, #eaf3ff 46%, #eefbfa 100%), var(--bg);
-    }
-
-    body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -2;
-        background:
-            linear-gradient(135deg, rgba(25, 43, 63, 0.44), rgba(15, 71, 93, 0.30)),
-            url("./site-background.jpg") center center / cover no-repeat;
-        transform: scale(1.02);
-    }
-
-    body::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        background:
-            linear-gradient(180deg, rgba(234, 243, 255, 0.84), rgba(234, 243, 255, 0.90)),
-            radial-gradient(circle at top left, rgba(47, 124, 246, 0.16), transparent 30%),
-            radial-gradient(circle at top right, rgba(37, 178, 124, 0.14), transparent 26%);
-        pointer-events: none;
-    }
-
-    .app {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr);
-        gap: 14px;
-        height: calc(100vh - 40px);
-        max-width: 1440px;
-        margin: 0 auto;
-    }
-
-    .topbar,
-    .viewer-shell,
-    .side-panel {
-        border: 1px solid var(--border);
-        background: var(--panel);
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(12px);
-    }
-
-    .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        min-height: 66px;
-        padding: 12px 16px;
-        border-radius: 18px;
-    }
-
-    .brand {
-        min-width: 0;
-    }
-
-    .brand h1 {
-        margin: 0;
-        font-size: 24px;
-        letter-spacing: 0;
-    }
-
-    .brand p {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-    }
-
-    .top-actions,
-    .panel-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .button,
-    .file-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 42px;
-        padding: 0 16px;
-        border: 0;
-        border-radius: 12px;
-        color: #fff;
-        background: linear-gradient(135deg, var(--primary), var(--primary-3) 48%, var(--primary-2));
-        box-shadow: 0 14px 28px rgba(47, 124, 246, 0.20);
-        font: inherit;
-        font-size: 14px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .button:hover,
-    .file-button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 18px 34px rgba(47, 124, 246, 0.26);
-    }
-
-    .button.secondary {
-        color: var(--text);
-        background: linear-gradient(180deg, #f8fcff, #eff8ff);
-        border: 1px solid rgba(47, 124, 246, 0.14);
-        box-shadow: none;
-    }
-
-    .file-button input {
-        display: none;
-    }
-
-    .workspace {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 300px;
-        gap: 14px;
-        min-height: 0;
-    }
-
-    .viewer-shell {
-        position: relative;
-        min-height: 0;
-        border-radius: 18px;
-        overflow: hidden;
-        background:
-            linear-gradient(135deg, rgba(24, 49, 77, 0.92), rgba(21, 91, 115, 0.84)),
-            #0d2034;
-    }
-
-    #viewer {
-        display: block;
-        width: 100%;
-        height: 100%;
-        cursor: grab;
-        touch-action: none;
-    }
-
-    #viewer.fallback-active {
-        opacity: 0;
-    }
-
-    #viewer.dragging {
-        cursor: grabbing;
-    }
-
-    .viewer-shell.dragging {
-        cursor: grabbing;
-    }
-
-    .fallback-view {
-        position: absolute;
-        inset: 0;
-        background-position: 50% 50%;
-        background-repeat: repeat-x;
-        background-size: auto 130%;
-        pointer-events: none;
-    }
-
-    .fallback-view.hidden {
-        display: none;
-    }
-
-    .drop-overlay {
-        position: absolute;
-        inset: 18px;
-        display: grid;
-        place-items: center;
-        border: 2px dashed rgba(255, 255, 255, 0.42);
-        border-radius: 18px;
-        color: rgba(255, 255, 255, 0.90);
-        text-align: center;
-        pointer-events: none;
-        transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .drop-overlay.hidden {
-        opacity: 0;
-    }
-
-    .viewer-shell.drag-over .drop-overlay {
-        border-color: rgba(255, 255, 255, 0.88);
-        background: rgba(47, 124, 246, 0.14);
-    }
-
-    .drop-title {
-        margin: 0;
-        font-size: 24px;
-        font-weight: 800;
-        letter-spacing: 0;
-    }
-
-    .drop-subtitle {
-        margin: 10px 0 0;
-        color: rgba(255, 255, 255, 0.72);
-        font-size: 15px;
-    }
-
-    .hud {
-        position: absolute;
-        left: 18px;
-        bottom: 18px;
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        pointer-events: none;
-    }
-
-    .pill {
-        padding: 8px 11px;
-        border-radius: 999px;
-        background: rgba(10, 22, 36, 0.62);
-        color: rgba(255, 255, 255, 0.86);
-        font-size: 13px;
-        backdrop-filter: blur(8px);
-    }
-
-    .side-panel {
-        min-height: 0;
-        overflow: auto;
-        border-radius: 18px;
-        padding: 18px;
-    }
-
-    .panel-title {
-        margin: 0 0 14px;
-        font-size: 18px;
-        letter-spacing: 0;
-    }
-
-    .meta {
-        display: grid;
-        gap: 10px;
-        margin: 14px 0 18px;
-    }
-
-    .meta-row {
-        display: grid;
-        grid-template-columns: 88px minmax(0, 1fr);
-        gap: 8px;
-        align-items: baseline;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: linear-gradient(180deg, rgba(248, 252, 255, 0.92), rgba(239, 248, 255, 0.82));
-        border: 1px solid rgba(47, 124, 246, 0.10);
-        font-size: 14px;
-    }
-
-    .meta-label {
-        color: var(--muted);
-    }
-
-    .meta-value {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 700;
-    }
-
-    .status {
-        margin-top: 14px;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(47, 124, 246, 0.12);
-        background: rgba(47, 124, 246, 0.08);
-        color: #275170;
-        font-size: 14px;
-        line-height: 1.6;
-    }
-
-    .status.warning {
-        border-color: rgba(232, 145, 42, 0.24);
-        background: rgba(232, 145, 42, 0.10);
-        color: #8b551c;
-    }
-
-    .range-row {
-        display: grid;
-        grid-template-columns: 64px minmax(0, 1fr) 44px;
-        gap: 10px;
-        align-items: center;
-        margin: 14px 0;
-        font-size: 14px;
-        color: var(--muted);
-    }
-
-    input[type="range"] {
-        width: 100%;
-        accent-color: var(--primary);
-    }
-
-    @media (max-width: 900px) {
-        body {
-            padding: 12px;
-            overflow: auto;
-        }
-
-        .app {
-            height: auto;
-            min-height: calc(100vh - 24px);
-        }
-
-        .topbar,
-        .workspace {
-            grid-template-columns: 1fr;
-        }
-
-        .topbar {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        .viewer-shell {
-            height: min(70vh, 620px);
-            min-height: 380px;
-        }
-
-        .side-panel {
-            max-height: none;
-        }
-    }
+:root { color-scheme: light; font: 16px/1.5 Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #283447; background: #f7f2ed; --wine: #893553; --line: #ded5ce; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, a { font: inherit; }
+button, .file-button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, .file-button:focus-within { outline: 3px solid #af5374; outline-offset: 3px; }
+.app { height: 100vh; height: 100dvh; min-height: 26rem; display: grid; grid-template-rows: auto minmax(0,1fr) auto; padding: 0 clamp(.65rem,2vw,2rem) .65rem; max-width: 125rem; margin: auto; }
+.topbar { min-height: 4.4rem; padding-block: .6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.heading, .top-actions, .controls, .range-row { display: flex; align-items: center; }
+.heading { gap: .8rem; }
+.wordmark { text-decoration: none; font-size: 1.35rem; font-weight: 850; letter-spacing: -.065em; color: var(--wine); }
+.heading h1 { margin: 0; border-left: 1px solid #cfc2bb; padding-left: .85rem; font-size: 1.11rem; letter-spacing: -.025em; }
+.top-actions { gap: 1rem; }
+.top-actions a, .sample { font-size: .9rem; text-underline-offset: .22em; }
+.file-button, .controls button { display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 2.55rem; padding: .42rem .88rem; border: 1px solid transparent; border-radius: .58rem; font-weight: 650; font-size: .92rem; }
+.file-button { color: white; background: var(--wine); overflow: hidden; }
+.file-button:hover { background: #69273f; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.viewer-shell { position: relative; isolation: isolate; overflow: hidden; min-height: 0; touch-action: none; border-radius: .85rem; background: #26394b; }
+.viewer-shell.drag-over { outline: 4px solid #d598a7; outline-offset: -4px; }
+#viewer, .fallback-view, .drop-overlay { width: 100%; height: 100%; position: absolute; inset: 0; }
+#viewer { display: block; }
+.fallback-view { background-repeat: repeat-x; background-color: #26394b; pointer-events: none; }
+#viewer.fallback-active { visibility: hidden; }
+.viewer-shell.has-image { cursor: grab; }
+.viewer-shell.dragging { cursor: grabbing; }
+.hidden { display: none !important; }
+.drop-overlay { display: grid; place-items: center; padding: 1rem; color: #fffaf4; text-align: center; background: radial-gradient(ellipse at 60% 16%, #476172, #243a4a 60%, #192b3a); }
+.drop-icon { width: 4rem; height: 4rem; padding: .88rem; margin: 0 auto 1rem; border: 1px solid #a9c0c56b; border-radius: 1.15rem; color: #ffdfc8; }
+.drop-title { margin: 0; font-size: clamp(1.25rem,2.3vw,2rem); font-weight: 650; }
+.drop-subtitle { margin: .45rem 0 1rem; color: #d5e2e5; }
+.sample { color: #ffe1ce; padding: .4rem; }
+.hud { display: flex; flex-wrap: wrap; gap: .3rem; position: absolute; left: .8rem; bottom: .7rem; pointer-events: none; }
+.viewer-shell:not(.has-image) .hud { display: none; }
+.pill { font: .76rem/1.4 Consolas, monospace; padding: .26rem .5rem; color: #fff; background: #172638c7; border-radius: .3rem; }
+.side-panel { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .22rem 1rem; padding: .8rem .18rem 0; }
+.file-meta { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+#fileName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+#imageSize, #imageRatio, .status { color: #59616c; font-size: .86rem; }
+#imageSize, #imageRatio { flex: none; }
+.controls { border: 0; padding: 0; margin: 0; gap: .45rem; min-width: 0; }
+.controls button { color: #35404b; background: #fffcf8; border-color: var(--line); }
+.controls button:hover:enabled, .controls button[aria-pressed="true"] { color: var(--wine); border-color: #b4778a; }
+.controls:disabled button, .controls:disabled .range-row { opacity: .52; cursor: default; }
+.range-row { gap: .4rem; font-size: .88rem; margin-left: .4rem; }
+.range-row input { width: clamp(4.8rem,8vw,8rem); accent-color: var(--wine); }
+#fovValue { min-width: 2ch; font-variant-numeric: tabular-nums; }
+.status { grid-column: 1/-1; margin: 0; min-height: 1.25em; }
+.status.warning { color: #80344c; }
+@media(max-width:720px) {
+  .side-panel { grid-template-columns: 1fr; gap: .45rem; }
+  .controls { flex-wrap: wrap; }
+  .top-actions { gap: .65rem; }
+  .controls button { min-height: 2.25rem; padding: .32rem .5rem; font-size: .85rem; }
+  .range-row { margin-left: auto; }
+  .file-meta { flex-wrap: wrap; gap: .28rem .6rem; }
+  #fileName { max-width: 100%; }
+}
+@media(max-width:420px) {
+  .heading { gap: .45rem; }
+  .heading h1 { padding-left: .45rem; font-size: .95rem; }
+  .topbar { gap: .4rem; min-height: 3.7rem; }
+  .wordmark { font-size: 1.17rem; }
+  .top-actions { gap: .55rem; }
+  .file-button { padding: .38rem .55rem; }
+  .range-row { margin-left: 0; }
+}
 </style>
 </head>
 <body>
 <main class="app">
-    <header class="topbar">
-        <div class="brand">
-            <h1>YxMod 全景图预览</h1>
-            <p>本地预览 2:1 全景 PNG / JPG</p>
-        </div>
-        <div class="top-actions">
-            <label class="file-button">
-                选择图片
-                <input id="fileInput" type="file" accept="image/*" />
-            </label>
-            <button class="button secondary" id="resetView" type="button">重置视角</button>
-            <a class="button secondary" href="./index.html">返回首页</a>
-        </div>
-    </header>
-
-    <section class="workspace">
-        <div class="viewer-shell" id="viewerShell">
-            <canvas id="viewer"></canvas>
-            <div class="fallback-view hidden" id="fallbackView" aria-hidden="true"></div>
-            <div class="drop-overlay" id="dropOverlay">
-                <div>
-                    <p class="drop-title">拖入全景图</p>
-                    <p class="drop-subtitle">支持 YxMod 生成的 360 度 2:1 图片</p>
-                </div>
-            </div>
-            <div class="hud">
-                <span class="pill" id="yawHud">Yaw 0</span>
-                <span class="pill" id="pitchHud">Pitch 0</span>
-                <span class="pill" id="fovHud">FOV 75</span>
-            </div>
-        </div>
-
-        <aside class="side-panel">
-            <h2 class="panel-title">预览信息</h2>
-            <div class="panel-actions">
-                <button class="button" id="flipVertical" type="button">上下翻转</button>
-                <button class="button secondary" id="clearImage" type="button">清空</button>
-            </div>
-
-            <div class="meta">
-                <div class="meta-row">
-                    <span class="meta-label">文件</span>
-                    <span class="meta-value" id="fileName">未选择</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">尺寸</span>
-                    <span class="meta-value" id="imageSize">-</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">比例</span>
-                    <span class="meta-value" id="imageRatio">-</span>
-                </div>
-            </div>
-
-            <label class="range-row">
-                <span>视野</span>
-                <input id="fovRange" type="range" min="35" max="105" value="75" />
-                <span id="fovValue">75</span>
-            </label>
-
-            <div class="status" id="statusText">
-                等待图片。拖入图片，或本地打开页面时用 ?img=E:\...\panorama.png 自动载入。
-            </div>
-        </aside>
-    </section>
+  <header class="topbar">
+    <div class="heading"><a class="wordmark" href="./index.html">YxMod</a><h1>全景图预览</h1></div>
+    <div class="top-actions"><a href="./index.html">返回首页</a><label class="file-button">选择图片<input id="fileInput" type="file" accept="image/*"></label></div>
+  </header>
+  <section class="viewer-shell" id="viewerShell" aria-label="全景画面">
+    <canvas id="viewer"></canvas>
+    <div class="fallback-view hidden" id="fallbackView" aria-hidden="true"></div>
+    <div class="drop-overlay" id="dropOverlay"><div>
+      <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5c6 2 14 2 20 0v11c-6 2-14 2-20 0z"/><circle cx="7" cy="11.2" r="1.2"/><path d="m3 16 4-3 3 2 4-4 7 5"/></svg>
+      <p class="drop-title">把 YxMod 拍的全景图拖到这里</p><p class="drop-subtitle">支持 2:1 的 PNG 和 JPG 图片</p>
+      <a class="sample" href="?img=./panorama-shares/panorama_20260613_165737.png">试看一张全景</a>
+    </div></div>
+    <div class="hud" aria-hidden="true"><span class="pill" id="yawHud">Yaw 0</span><span class="pill" id="pitchHud">Pitch 0</span><span class="pill" id="fovHud">FOV 75</span></div>
+  </section>
+  <aside class="side-panel" aria-label="图片信息与视角控制">
+    <div class="file-meta"><span id="fileName">未选择图片</span><span id="imageSize"></span><span id="imageRatio"></span></div>
+    <fieldset class="controls" id="viewControls" aria-label="视角控制" disabled>
+      <button id="resetView" type="button">重置视角</button><button id="flipVertical" type="button" aria-pressed="false">上下翻转</button><button id="clearImage" type="button">清空</button>
+      <label class="range-row">视野<input id="fovRange" type="range" min="35" max="105" value="75"><span id="fovValue">75</span>°</label>
+    </fieldset>
+    <p id="statusText" class="status" role="status">在浏览器本地预览。</p>
+  </aside>
 </main>
-
 <script>
 (() => {
     const canvas = document.getElementById("viewer");
@@ -443,6 +117,10 @@
     const fovHud = document.getElementById("fovHud");
 
     const gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+    const controls = document.getElementById("viewControls");
+    const flipButton = document.getElementById("flipVertical");
+    let loadId = 0;
+    let releaseFallbackUrl;
     let program;
     let texture;
     let hasTexture = false;
@@ -605,7 +283,7 @@
         if (canvas.width !== width || canvas.height !== height) {
             canvas.width = width;
             canvas.height = height;
-            gl.viewport(0, 0, width, height);
+            if (program) gl.viewport(0, 0, width, height);
         }
         requestRender();
     }
@@ -613,6 +291,7 @@
     function render() {
         framePending = false;
         if (usingFallback) {
+            fallbackView.style.transform = verticalFlip ? "scaleY(-1)" : "";
             updateFallbackView();
             return;
         }
@@ -650,108 +329,96 @@
         requestRender();
     }
 
-    function clearImage() {
-        hasTexture = false;
+    function clearFallback() {
         fallbackImageSize = null;
         fallbackView.style.backgroundImage = "";
+        if (releaseFallbackUrl) releaseFallbackUrl();
+        releaseFallbackUrl = null;
         setFallbackMode(false);
+    }
+
+    function clearImage() {
+        loadId++;
+        hasTexture = false;
+        clearFallback();
+        verticalFlip = false;
+        flipButton.setAttribute("aria-pressed", "false");
+        shell.classList.remove("has-image");
+        controls.disabled = true;
         dropOverlay.classList.remove("hidden");
-        fileName.textContent = "未选择";
-        imageSize.textContent = "-";
-        imageRatio.textContent = "-";
-        setStatus("等待图片。拖入图片，或本地打开页面时用 ?img=E:\\...\\panorama.png 自动载入。");
-        requestRender();
+        fileName.textContent = "未选择图片";
+        imageSize.textContent = "";
+        imageRatio.textContent = "";
+        setStatus("在浏览器本地预览。");
+        resetView();
     }
 
     function loadImageFile(file) {
-        if (!file || !file.type.startsWith("image/")) {
-            setStatus("文件格式不支持。", true);
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            setStatus("请选择 PNG 或 JPG 等图片文件。", true);
             return;
         }
-
         const objectUrl = URL.createObjectURL(file);
         loadImageUrl(objectUrl, file.name, () => URL.revokeObjectURL(objectUrl));
     }
 
     function loadImageUrl(sourceUrl, displayName, cleanup) {
-        const image = new Image();
-        const isRemoteHttp = /^https?:/i.test(sourceUrl);
-        if (/^https?:/i.test(sourceUrl)) {
-            image.crossOrigin = "anonymous";
-        }
-        image.onload = () => {
-            try {
-                gl.bindTexture(gl.TEXTURE_2D, texture);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-                hasTexture = true;
-                fallbackImageSize = null;
-                setFallbackMode(false);
-                dropOverlay.classList.add("hidden");
+        const request = ++loadId;
+        const remote = /^https?:/i.test(sourceUrl);
+        setStatus("正在读取图片…");
 
-                const ratio = image.width / Math.max(1, image.height);
-                fileName.textContent = displayName || sourceUrl;
-                imageSize.textContent = `${image.width} x ${image.height}`;
-                imageRatio.textContent = ratio.toFixed(2);
-
-                if (Math.abs(ratio - 2) > 0.08) {
-                    setStatus("图片不是标准 2:1，全景显示可能会变形。", true);
-                } else {
-                    setStatus("已载入。");
+        function read(compat) {
+            const image = new Image();
+            if (!compat && remote) image.crossOrigin = "anonymous";
+            image.onload = () => {
+                if (request !== loadId) {
+                    if (cleanup) cleanup();
+                    return;
                 }
-
-                requestRender();
-            } catch (error) {
-                loadFallbackImage(sourceUrl, displayName, cleanup, "远程图床不允许 WebGL 读取，已切到兼容预览。");
-                return;
-            } finally {
-                if (cleanup) {
+                clearFallback();
+                if (!compat) {
+                    try {
+                        gl.bindTexture(gl.TEXTURE_2D, texture);
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+                    } catch (_) {
+                        compat = true;
+                    }
+                }
+                hasTexture = !compat;
+                if (compat) {
+                    fallbackImageSize = {width: image.naturalWidth, height: image.naturalHeight};
+                    fallbackView.style.backgroundImage = "url(" + JSON.stringify(image.src) + ")";
+                    releaseFallbackUrl = cleanup;
+                    setFallbackMode(true);
+                } else if (cleanup) {
                     cleanup();
                 }
-            }
-        };
-        image.onerror = () => {
-            if (isRemoteHttp) {
-                loadFallbackImage(sourceUrl, displayName, cleanup, "远程图床不允许 WebGL 读取，已切到兼容预览。");
-                return;
-            }
-
-            if (cleanup) {
-                cleanup();
-            }
-            setStatus("图片读取失败。", true);
-        };
-        image.src = sourceUrl;
-    }
-
-    function loadFallbackImage(sourceUrl, displayName, cleanup, message) {
-        const image = new Image();
-        image.onload = () => {
-            hasTexture = false;
-            fallbackImageSize = { width: image.naturalWidth || image.width, height: image.naturalHeight || image.height };
-            fallbackView.style.backgroundImage = `url("${sourceUrl.replace(/"/g, "\\\"")}")`;
-            setFallbackMode(true);
-            dropOverlay.classList.add("hidden");
-
-            const ratio = fallbackImageSize.width / Math.max(1, fallbackImageSize.height);
-            fileName.textContent = displayName || sourceUrl;
-            imageSize.textContent = `${fallbackImageSize.width} x ${fallbackImageSize.height}`;
-            imageRatio.textContent = ratio.toFixed(2);
-
-            if (Math.abs(ratio - 2) > 0.08) {
-                setStatus("图片不是标准 2:1，兼容预览可能会变形。", true);
-            } else {
-                setStatus(message || "已载入兼容预览。", true);
-            }
-
-            requestRender();
-        };
-        image.onerror = () => {
-            if (cleanup) {
-                cleanup();
-            }
-            setStatus("图片读取失败。", true);
-        };
-        image.src = sourceUrl;
+                shell.classList.add("has-image");
+                dropOverlay.classList.add("hidden");
+                controls.disabled = false;
+                fileName.textContent = displayName || sourceUrl;
+                imageSize.textContent = image.naturalWidth + " × " + image.naturalHeight;
+                const ratio = image.naturalWidth / Math.max(1, image.naturalHeight);
+                imageRatio.textContent = ratio.toFixed(2) + ":1";
+                if (Math.abs(ratio - 2) > .08) {
+                    setStatus("这张图的比例与 2:1 不同，预览时可能变形。", true);
+                } else {
+                    setStatus(compat ? "兼容预览 · 拖动画面环顾四周。" : "拖动画面环顾四周，滚动鼠标滚轮可调整视野。");
+                }
+                requestRender();
+            };
+            image.onerror = () => {
+                if (request === loadId && !compat && remote) {
+                    read(true);
+                    return;
+                }
+                if (cleanup) cleanup();
+                if (request === loadId) setStatus("图片读取失败。请检查图片地址，或从本地选择文件。", true);
+            };
+            image.src = sourceUrl;
+        }
+        read(!program);
     }
 
     function getInitialImageParam() {
@@ -823,18 +490,11 @@
         loadImageUrl(imageUrl, getImageLabel(initial));
     }
 
-    if (!gl) {
-        setStatus("当前浏览器不支持 WebGL。", true);
-        return;
+    if (gl) {
+        try { initGl(); }
+        catch (_) { program = null; }
     }
-
-    try {
-        initGl();
-        resize();
-    } catch (error) {
-        setStatus("WebGL 初始化失败: " + error.message, true);
-        return;
-    }
+    resize();
 
     window.addEventListener("resize", resize);
     if ("ResizeObserver" in window) {
@@ -862,7 +522,7 @@
     });
 
     shell.addEventListener("pointerdown", (event) => {
-        if (event.button !== undefined && event.button !== 0) {
+        if (controls.disabled || event.target.closest("a,button,input,label") || (event.button !== undefined && event.button !== 0)) {
             return;
         }
 
@@ -903,6 +563,7 @@
     shell.addEventListener("pointercancel", endDrag);
 
     shell.addEventListener("wheel", (event) => {
+        if (controls.disabled) return;
         event.preventDefault();
         fov = Math.max(35, Math.min(105, fov + event.deltaY * 0.03));
         fovRange.value = String(Math.round(fov));
@@ -916,8 +577,9 @@
 
     document.getElementById("resetView").addEventListener("click", resetView);
     document.getElementById("clearImage").addEventListener("click", clearImage);
-    document.getElementById("flipVertical").addEventListener("click", () => {
+    flipButton.addEventListener("click", () => {
         verticalFlip = !verticalFlip;
+        flipButton.setAttribute("aria-pressed", String(verticalFlip));
         requestRender();
     });
 

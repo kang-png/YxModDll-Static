@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf6">
+<title>全景图预览 · YxMod</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #283447; background: #f7f2ed; --wine: #893553; --line: #ded5ce; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, a { font: inherit; }
+button, .file-button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, .file-button:focus-within { outline: 3px solid #af5374; outline-offset: 3px; }
+.app { height: 100vh; height: 100dvh; min-height: 26rem; display: grid; grid-template-rows: auto minmax(0,1fr) auto; padding: 0 clamp(.65rem,2vw,2rem) .65rem; max-width: 125rem; margin: auto; }
+.topbar { min-height: 4.4rem; padding-block: .6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.heading, .top-actions, .controls, .range-row { display: flex; align-items: center; }
+.heading { gap: .8rem; }
+.wordmark { text-decoration: none; font-size: 1.35rem; font-weight: 850; letter-spacing: -.065em; color: var(--wine); }
+.heading h1 { margin: 0; border-left: 1px solid #cfc2bb; padding-left: .85rem; font-size: 1.11rem; letter-spacing: -.025em; }
+.top-actions { gap: 1rem; }
+.top-actions a, .sample { font-size: .9rem; text-underline-offset: .22em; }
+.file-button, .controls button { display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 2.55rem; padding: .42rem .88rem; border: 1px solid transparent; border-radius: .58rem; font-weight: 650; font-size: .92rem; }
+.file-button { color: white; background: var(--wine); overflow: hidden; }
+.file-button:hover { background: #69273f; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.viewer-shell { position: relative; isolation: isolate; overflow: hidden; min-height: 0; touch-action: none; border-radius: .85rem; background: #26394b; }
+.viewer-shell.drag-over { outline: 4px solid #d598a7; outline-offset: -4px; }
+#viewer, .fallback-view, .drop-overlay { width: 100%; height: 100%; position: absolute; inset: 0; }
+#viewer { display: block; }
+.fallback-view { background-repeat: repeat-x; background-color: #26394b; pointer-events: none; }
+#viewer.fallback-active { visibility: hidden; }
+.viewer-shell.has-image { cursor: grab; }
+.viewer-shell.dragging { cursor: grabbing; }
+.hidden { display: none !important; }
+.drop-overlay { display: grid; place-items: center; padding: 1rem; color: #fffaf4; text-align: center; background: radial-gradient(ellipse at 60% 16%, #476172, #243a4a 60%, #192b3a); }
+.drop-icon { width: 4rem; height: 4rem; padding: .88rem; margin: 0 auto 1rem; border: 1px solid #a9c0c56b; border-radius: 1.15rem; color: #ffdfc8; }
+.drop-title { margin: 0; font-size: clamp(1.25rem,2.3vw,2rem); font-weight: 650; }
+.drop-subtitle { margin: .45rem 0 1rem; color: #d5e2e5; }
+.sample { color: #ffe1ce; padding: .4rem; }
+.hud { display: flex; flex-wrap: wrap; gap: .3rem; position: absolute; left: .8rem; bottom: .7rem; pointer-events: none; }
+.viewer-shell:not(.has-image) .hud { display: none; }
+.pill { font: .76rem/1.4 Consolas, monospace; padding: .26rem .5rem; color: #fff; background: #172638c7; border-radius: .3rem; }
+.side-panel { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .22rem 1rem; padding: .8rem .18rem 0; }
+.file-meta { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+#fileName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+#imageSize, #imageRatio, .status { color: #59616c; font-size: .86rem; }
+#imageSize, #imageRatio { flex: none; }
+.controls { border: 0; padding: 0; margin: 0; gap: .45rem; min-width: 0; }
+.controls button { color: #35404b; background: #fffcf8; border-color: var(--line); }
+.controls button:hover:enabled, .controls button[aria-pressed="true"] { color: var(--wine); border-color: #b4778a; }
+.controls:disabled button, .controls:disabled .range-row { opacity: .52; cursor: default; }
+.range-row { gap: .4rem; font-size: .88rem; margin-left: .4rem; }
+.range-row input { width: clamp(4.8rem,8vw,8rem); accent-color: var(--wine); }
+#fovValue { min-width: 2ch; font-variant-numeric: tabular-nums; }
+.status { grid-column: 1/-1; margin: 0; min-height: 1.25em; }
+.status.warning { color: #80344c; }
+@media(max-width:720px) {
+  .side-panel { grid-template-columns: 1fr; gap: .45rem; }
+  .controls { flex-wrap: wrap; }
+  .top-actions { gap: .65rem; }
+  .controls button { min-height: 2.25rem; padding: .32rem .5rem; font-size: .85rem; }
+  .range-row { margin-left: auto; }
+  .file-meta { flex-wrap: wrap; gap: .28rem .6rem; }
+  #fileName { max-width: 100%; }
+}
+@media(max-width:420px) {
+  .heading { gap: .45rem; }
+  .heading h1 { padding-left: .45rem; font-size: .95rem; }
+  .topbar { gap: .4rem; min-height: 3.7rem; }
+  .wordmark { font-size: 1.17rem; }
+  .top-actions { gap: .55rem; }
+  .file-button { padding: .38rem .55rem; }
+  .range-row { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="heading"><a class="wordmark" href="./index.html">YxMod</a><h1>全景图预览</h1></div>
+    <div class="top-actions"><a href="./index.html">返回首页</a><label class="file-button">选择图片<input id="fileInput" type="file" accept="image/*"></label></div>
+  </header>
+  <section class="viewer-shell" id="viewerShell" aria-label="全景画面">
+    <canvas id="viewer"></canvas>
+    <div class="fallback-view hidden" id="fallbackView" aria-hidden="true"></div>
+    <div class="drop-overlay" id="dropOverlay"><div>
+      <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5c6 2 14 2 20 0v11c-6 2-14 2-20 0z"/><circle cx="7" cy="11.2" r="1.2"/><path d="m3 16 4-3 3 2 4-4 7 5"/></svg>
+      <p class="drop-title">把 YxMod 拍的全景图拖到这里</p><p class="drop-subtitle">支持 2:1 的 PNG 和 JPG 图片</p>
+      <a class="sample" href="?img=./panorama-shares/panorama_20260613_165737.png">试看一张全景</a>
+    </div></div>
+    <div class="hud" aria-hidden="true"><span class="pill" id="yawHud">Yaw 0</span><span class="pill" id="pitchHud">Pitch 0</span><span class="pill" id="fovHud">FOV 75</span></div>
+  </section>
+  <aside class="side-panel" aria-label="图片信息与视角控制">
+    <div class="file-meta"><span id="fileName">未选择图片</span><span id="imageSize"></span><span id="imageRatio"></span></div>
+    <fieldset class="controls" id="viewControls" aria-label="视角控制" disabled>
+      <button id="resetView" type="button">重置视角</button><button id="flipVertical" type="button" aria-pressed="false">上下翻转</button><button id="clearImage" type="button">清空</button>
+      <label class="range-row">视野<input id="fovRange" type="range" min="35" max="105" value="75"><span id="fovValue">75</span>°</label>
+    </fieldset>
+    <p id="statusText" class="status" role="status">在浏览器本地预览。</p>
+  </aside>
+</main>
+<script>
+(() => {
+    const canvas = document.getElementById("viewer");
+    const shell = document.getElementById("viewerShell");
+    const fallbackView = document.getElementById("fallbackView");
+    const dropOverlay = document.getElementById("dropOverlay");
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+    const imageSize = document.getElementById("imageSize");
+    const imageRatio = document.getElementById("imageRatio");
+    const statusText = document.getElementById("statusText");
+    const fovRange = document.getElementById("fovRange");
+    const fovValue = document.getElementById("fovValue");
+    const yawHud = document.getElementById("yawHud");
+    const pitchHud = document.getElementById("pitchHud");
+    const fovHud = document.getElementById("fovHud");
+
+    const gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+    const controls = document.getElementById("viewControls");
+    const flipButton = document.getElementById("flipVertical");
+    let loadId = 0;
+    let releaseFallbackUrl;
+    let program;
+    let texture;
+    let hasTexture = false;
+    let usingFallback = false;
+    let fallbackImageSize = null;
+    let yaw = 0;
+    let pitch = 0;
+    let fov = 75;
+    let verticalFlip = false;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let framePending = false;
+
+    const vertexShaderSource = `
+        attribute vec2 aPosition;
+        varying vec2 vUv;
+        void main() {
+            vUv = aPosition * 0.5 + 0.5;
+            gl_Position = vec4(aPosition, 0.0, 1.0);
+        }
+    `;
+
+    const fragmentShaderSource = `
+        precision mediump float;
+        varying vec2 vUv;
+        uniform sampler2D uTexture;
+        uniform bool uHasTexture;
+        uniform bool uVerticalFlip;
+        uniform float uYaw;
+        uniform float uPitch;
+        uniform float uFov;
+        uniform float uAspect;
+
+        const float PI = 3.141592653589793;
+
+        void main() {
+            vec2 screen = vUv * 2.0 - 1.0;
+            screen.x *= uAspect;
+            float focal = 1.0 / tan(radians(uFov) * 0.5);
+            vec3 dir = normalize(vec3(screen.x, screen.y, focal));
+
+            float cp = cos(uPitch);
+            float sp = sin(uPitch);
+            dir = vec3(dir.x, dir.y * cp - dir.z * sp, dir.y * sp + dir.z * cp);
+
+            float cy = cos(uYaw);
+            float sy = sin(uYaw);
+            dir = vec3(dir.x * cy + dir.z * sy, dir.y, -dir.x * sy + dir.z * cy);
+            dir = normalize(dir);
+
+            if (!uHasTexture) {
+                vec3 top = vec3(0.12, 0.30, 0.44);
+                vec3 bottom = vec3(0.05, 0.11, 0.19);
+                vec3 color = mix(bottom, top, smoothstep(-1.0, 1.0, dir.y));
+                gl_FragColor = vec4(color, 1.0);
+                return;
+            }
+
+            float longitude = atan(dir.x, dir.z);
+            float latitude = asin(clamp(dir.y, -1.0, 1.0));
+            float u = 0.5 + longitude / (2.0 * PI);
+            float v = 0.5 - latitude / PI;
+            if (uVerticalFlip) {
+                v = 1.0 - v;
+            }
+            gl_FragColor = texture2D(uTexture, vec2(u, v));
+        }
+    `;
+
+    function setStatus(message, warning = false) {
+        statusText.textContent = message;
+        statusText.classList.toggle("warning", warning);
+    }
+
+    function setFallbackMode(enabled) {
+        usingFallback = enabled;
+        fallbackView.classList.toggle("hidden", !enabled);
+        canvas.classList.toggle("fallback-active", enabled);
+    }
+
+    function updateHud() {
+        yawHud.textContent = `Yaw ${Math.round(yaw * 180 / Math.PI)}`;
+        pitchHud.textContent = `Pitch ${Math.round(pitch * 180 / Math.PI)}`;
+        fovHud.textContent = `FOV ${Math.round(fov)}`;
+        fovValue.textContent = Math.round(fov);
+    }
+
+    function updateFallbackView() {
+        if (!usingFallback || !fallbackImageSize) {
+            return;
+        }
+
+        const rect = shell.getBoundingClientRect();
+        const yawTurns = ((yaw / (Math.PI * 2)) % 1 + 1) % 1;
+        const pitchPercent = Math.max(0, Math.min(100, 50 + pitch / Math.PI * 100));
+        const fallbackPitchPercent = verticalFlip ? 100 - pitchPercent : pitchPercent;
+        const heightPercent = Math.max(105, Math.min(260, 130 * 75 / Math.max(35, fov)));
+        const scaledImageHeight = rect.height * heightPercent / 100;
+        const scaledImageWidth = scaledImageHeight * fallbackImageSize.width / Math.max(1, fallbackImageSize.height);
+        const offsetX = rect.width / 2 - yawTurns * scaledImageWidth;
+        fallbackView.style.backgroundSize = `auto ${heightPercent}%`;
+        fallbackView.style.backgroundPosition = `${offsetX}px ${fallbackPitchPercent}%`;
+        updateHud();
+    }
+
+    function createShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            throw new Error(gl.getShaderInfoLog(shader));
+        }
+        return shader;
+    }
+
+    function createProgram() {
+        const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+        const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+        const shaderProgram = gl.createProgram();
+        gl.attachShader(shaderProgram, vertexShader);
+        gl.attachShader(shaderProgram, fragmentShader);
+        gl.linkProgram(shaderProgram);
+        if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(shaderProgram));
+        }
+        return shaderProgram;
+    }
+
+    function initGl() {
+        program = createProgram();
+        gl.useProgram(program);
+
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+            gl.STATIC_DRAW
+        );
+
+        const positionLocation = gl.getAttribLocation(program, "aPosition");
+        gl.enableVertexAttribArray(positionLocation);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+        texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    }
+
+    function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.round(rect.width * pixelRatio));
+        const height = Math.max(1, Math.round(rect.height * pixelRatio));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+            if (program) gl.viewport(0, 0, width, height);
+        }
+        requestRender();
+    }
+
+    function render() {
+        framePending = false;
+        if (usingFallback) {
+            fallbackView.style.transform = verticalFlip ? "scaleY(-1)" : "";
+            updateFallbackView();
+            return;
+        }
+
+        if (!gl || !program) {
+            return;
+        }
+
+        gl.useProgram(program);
+        gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
+        gl.uniform1i(gl.getUniformLocation(program, "uHasTexture"), hasTexture ? 1 : 0);
+        gl.uniform1i(gl.getUniformLocation(program, "uVerticalFlip"), verticalFlip ? 1 : 0);
+        gl.uniform1f(gl.getUniformLocation(program, "uYaw"), yaw);
+        gl.uniform1f(gl.getUniformLocation(program, "uPitch"), pitch);
+        gl.uniform1f(gl.getUniformLocation(program, "uFov"), fov);
+        gl.uniform1f(gl.getUniformLocation(program, "uAspect"), canvas.width / Math.max(1, canvas.height));
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        updateHud();
+    }
+
+    function requestRender() {
+        if (!framePending) {
+            framePending = true;
+            requestAnimationFrame(render);
+        }
+    }
+
+    function resetView() {
+        yaw = 0;
+        pitch = 0;
+        fov = 75;
+        fovRange.value = String(fov);
+        requestRender();
+    }
+
+    function clearFallback() {
+        fallbackImageSize = null;
+        fallbackView.style.backgroundImage = "";
+        if (releaseFallbackUrl) releaseFallbackUrl();
+        releaseFallbackUrl = null;
+        setFallbackMode(false);
+    }
+
+    function clearImage() {
+        loadId++;
+        hasTexture = false;
+        clearFallback();
+        verticalFlip = false;
+        flipButton.setAttribute("aria-pressed", "false");
+        shell.classList.remove("has-image");
+        controls.disabled = true;
+        dropOverlay.classList.remove("hidden");
+        fileName.textContent = "未选择图片";
+        imageSize.textContent = "";
+        imageRatio.textContent = "";
+        setStatus("在浏览器本地预览。");
+        resetView();
+    }
+
+    function loadImageFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            setStatus("请选择 PNG 或 JPG 等图片文件。", true);
+            return;
+        }
+        const objectUrl = URL.createObjectURL(file);
+        loadImageUrl(objectUrl, file.name, () => URL.revokeObjectURL(objectUrl));
+    }
+
+    function loadImageUrl(sourceUrl, displayName, cleanup) {
+        const request = ++loadId;
+        const remote = /^https?:/i.test(sourceUrl);
+        setStatus("正在读取图片…");
+
+        function read(compat) {
+            const image = new Image();
+            if (!compat && remote) image.crossOrigin = "anonymous";
+            image.onload = () => {
+                if (request !== loadId) {
+                    if (cleanup) cleanup();
+                    return;
+                }
+                clearFallback();
+                if (!compat) {
+                    try {
+                        gl.bindTexture(gl.TEXTURE_2D, texture);
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+                    } catch (_) {
+                        compat = true;
+                    }
+                }
+                hasTexture = !compat;
+                if (compat) {
+                    fallbackImageSize = {width: image.naturalWidth, height: image.naturalHeight};
+                    fallbackView.style.backgroundImage = "url(" + JSON.stringify(image.src) + ")";
+                    releaseFallbackUrl = cleanup;
+                    setFallbackMode(true);
+                } else if (cleanup) {
+                    cleanup();
+                }
+                shell.classList.add("has-image");
+                dropOverlay.classList.add("hidden");
+                controls.disabled = false;
+                fileName.textContent = displayName || sourceUrl;
+                imageSize.textContent = image.naturalWidth + " × " + image.naturalHeight;
+                const ratio = image.naturalWidth / Math.max(1, image.naturalHeight);
+                imageRatio.textContent = ratio.toFixed(2) + ":1";
+                if (Math.abs(ratio - 2) > .08) {
+                    setStatus("这张图的比例与 2:1 不同，预览时可能变形。", true);
+                } else {
+                    setStatus(compat ? "兼容预览 · 拖动画面环顾四周。" : "拖动画面环顾四周，滚动鼠标滚轮可调整视野。");
+                }
+                requestRender();
+            };
+            image.onerror = () => {
+                if (request === loadId && !compat && remote) {
+                    read(true);
+                    return;
+                }
+                if (cleanup) cleanup();
+                if (request === loadId) setStatus("图片读取失败。请检查图片地址，或从本地选择文件。", true);
+            };
+            image.src = sourceUrl;
+        }
+        read(!program);
+    }
+
+    function getInitialImageParam() {
+        const params = new URLSearchParams(window.location.search);
+        const explicit = params.get("img") || params.get("path") || params.get("file") || params.get("src");
+        if (explicit) {
+            return explicit;
+        }
+
+        const entries = Array.from(params.entries());
+        if (entries.length === 1) {
+            return entries[0][1] || entries[0][0];
+        }
+
+        return "";
+    }
+
+    function stripWrappingQuotes(value) {
+        let result = String(value || "").trim();
+        while (
+            (result.startsWith("\"") && result.endsWith("\"")) ||
+            (result.startsWith("'") && result.endsWith("'"))
+        ) {
+            result = result.slice(1, -1).trim();
+        }
+        return result;
+    }
+
+    function toImageUrl(value) {
+        const rawValue = stripWrappingQuotes(value);
+        if (!rawValue) {
+            return null;
+        }
+
+        if (/^(https?:|blob:|data:|file:)/i.test(rawValue)) {
+            return rawValue.replace(/\\/g, "/");
+        }
+
+        if (/^[a-zA-Z]:[\\/]/.test(rawValue)) {
+            const normalized = rawValue.replace(/\\/g, "/");
+            return "file:///" + normalized.split("/").map(encodeURIComponent).join("/").replace(/^([a-zA-Z])%3A/, "$1:");
+        }
+
+        return rawValue;
+    }
+
+    function getImageLabel(value) {
+        const normalized = stripWrappingQuotes(value).replace(/\\/g, "/");
+        const parts = normalized.split("/");
+        return parts[parts.length - 1] || normalized;
+    }
+
+    function loadInitialImageFromQuery() {
+        const initial = getInitialImageParam();
+        if (!initial) {
+            return;
+        }
+
+        const imageUrl = toImageUrl(initial);
+        if (!imageUrl) {
+            return;
+        }
+
+        if (/^file:/i.test(imageUrl) && window.location.protocol !== "file:") {
+            setStatus("线上页面不能自动读取本地文件路径。请拖入图片，或把 panorama.html 下载到本地后用 file:/// 打开。", true);
+            return;
+        }
+
+        loadImageUrl(imageUrl, getImageLabel(initial));
+    }
+
+    if (gl) {
+        try { initGl(); }
+        catch (_) { program = null; }
+    }
+    resize();
+
+    window.addEventListener("resize", resize);
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(shell);
+    }
+
+    fileInput.addEventListener("change", () => {
+        loadImageFile(fileInput.files && fileInput.files[0]);
+        fileInput.value = "";
+    });
+
+    shell.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        shell.classList.add("drag-over");
+    });
+
+    shell.addEventListener("dragleave", () => {
+        shell.classList.remove("drag-over");
+    });
+
+    shell.addEventListener("drop", (event) => {
+        event.preventDefault();
+        shell.classList.remove("drag-over");
+        loadImageFile(event.dataTransfer.files && event.dataTransfer.files[0]);
+    });
+
+    shell.addEventListener("pointerdown", (event) => {
+        if (controls.disabled || event.target.closest("a,button,input,label") || (event.button !== undefined && event.button !== 0)) {
+            return;
+        }
+
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        shell.classList.add("dragging");
+        canvas.classList.add("dragging");
+        shell.setPointerCapture(event.pointerId);
+    });
+
+    shell.addEventListener("pointermove", (event) => {
+        if (!dragging) {
+            return;
+        }
+
+        event.preventDefault();
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        yaw -= dx * 0.006;
+        pitch += dy * 0.006;
+        pitch = Math.max(-1.48, Math.min(1.48, pitch));
+        requestRender();
+    });
+
+    function endDrag(event) {
+        dragging = false;
+        shell.classList.remove("dragging");
+        canvas.classList.remove("dragging");
+        if (event && shell.hasPointerCapture(event.pointerId)) {
+            shell.releasePointerCapture(event.pointerId);
+        }
+    }
+
+    shell.addEventListener("pointerup", endDrag);
+    shell.addEventListener("pointercancel", endDrag);
+
+    shell.addEventListener("wheel", (event) => {
+        if (controls.disabled) return;
+        event.preventDefault();
+        fov = Math.max(35, Math.min(105, fov + event.deltaY * 0.03));
+        fovRange.value = String(Math.round(fov));
+        requestRender();
+    }, { passive: false });
+
+    fovRange.addEventListener("input", () => {
+        fov = Number(fovRange.value);
+        requestRender();
+    });
+
+    document.getElementById("resetView").addEventListener("click", resetView);
+    document.getElementById("clearImage").addEventListener("click", clearImage);
+    flipButton.addEventListener("click", () => {
+        verticalFlip = !verticalFlip;
+        flipButton.setAttribute("aria-pressed", String(verticalFlip));
+        requestRender();
+    });
+
+    loadInitialImageFromQuery();
+})();
+</script>
+</body>
+</html>

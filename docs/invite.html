@@ -1,134 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>Steam 房间跳转</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf6">
+<title>Steam 房间邀请 · YxMod</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./site.css">
 <style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #f5f7fa;
-        margin: 0;
-        padding: 20px;
-        text-align: center;
-        line-height: 1.8;
-        color: #333;
-    }
-    header {
-        text-align: center;
-        padding: 30px 10px;
-        background: linear-gradient(45deg, #4caf50, #3f8fdb);
-        color: #fff;
-        border-radius: 10px;
-    }
-    .btn {
-        display: inline-block;
-        padding: 10px 18px;
-        margin: 8px;
-        background: #3498db;
-        color: white;
-        border-radius: 6px;
-        cursor: pointer;
-        text-decoration: none;
-        font-size: 16px;
-    }
-    .btn:hover {
-        background: #2980b9;
-    }
-    .links {
-        margin-top: 14px;
-    }
-    .warn {
-        margin-top: 20px;
-        color: #e67e22;
-        font-weight: bold;
-    }
-    footer {
-		position: fixed;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-	
-		text-align: center;
-		padding: 10px 0;
-		background: #f5f5f5;
-	
-		font-size: 0.9em;
-		color: #666;
-	}
+.invite-page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: #f8f2eb; }
+.invite-top, .invite-bottom { padding-block: 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.invite-top > a:last-child, .invite-bottom a { font-size: .9rem; text-decoration: underline; text-underline-offset: .24em; }
+.invite-body { flex: 1; display: grid; place-items: center; padding: 1.5rem 1.1rem; }
+.invitation { width: min(100%, 32rem); background: #fffdf9; border: 1px solid #ddcec5; border-radius: 1.25rem; box-shadow: 0 1.3rem 3rem #573c3412; overflow: hidden; }
+.invitation .card-header { padding: clamp(1.4rem,4vw,2.4rem); border-top: .38rem solid var(--wine); }
+.room-icon { width: 2.8rem; height: 2.8rem; color: var(--wine); margin-bottom: .85rem; }
+.invitation h1 { letter-spacing: -.04em; font-size: clamp(1.75rem,4vw,2.3rem); line-height: 1.27; }
+.invitation p { margin-top: .7rem; color: var(--muted); }
+.room-body { border-top: 1px dashed #cbb6ae; padding: 1.25rem clamp(1.4rem,4vw,2.4rem) 1.7rem; }
+.room-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1rem; margin-bottom: 1rem; }
+.room-meta dt { color: var(--muted); font-size: .9rem; }
+.room-meta dd { font-family: Consolas,monospace; overflow-wrap: anywhere; }
+.room-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.copy-status { font-size: .9rem; }
+.manual-copy { width: 100%; margin-top: .6rem; padding: .5rem; color: var(--ink); border: 1px solid var(--line); border-radius: .45rem; font-size: .9rem; }
+.invite-bottom { font-size: .85rem; color: var(--muted); align-items: baseline; flex-wrap: wrap; }
+.invite-bottom nav { display: flex; flex-wrap: wrap; gap: .8rem; }
 </style>
 </head>
-<body>
-
-<header>
-    <h1>YxMod 人类定点飞天文件</h1>
-    <p>永久免费 · 定点 · 飞天 · 闪现 · 挂件 · 娱乐功能</p>
-    <p>官网: <a href="https://yxmod.cc/" target="_blank" rel="noopener noreferrer" style="color:#fff;">https://yxmod.cc/</a></p>
-    <p>QQ群: 385272989 · Discord: <a href="https://discord.gg/fKz89kdUjZ" target="_blank" rel="noopener noreferrer" style="color:#fff;">discord.gg/fKz89kdUjZ</a></p>
-</header>
-
-<h2>正在为你打开 Steam 房间…</h2>
-
-<div id="info"></div>
-
-<a id="againBtn" class="btn">再次唤起 Steam</a>
-<a id="copyBtn" class="btn">复制房间链接</a>
-<div class="links">
-    <a class="btn" href="https://www.patreon.com/cw/dudu211/membership" target="_blank" rel="noopener noreferrer">Patreon 赞助</a>
-    <a class="btn" href="https://afdian.com/a/palworld_mc1_top" target="_blank" rel="noopener noreferrer">爱发电赞助</a>
-    <a class="btn" href="https://discord.gg/fKz89kdUjZ" target="_blank" rel="noopener noreferrer">Discord 社区</a>
-</div>
-
-<div class="warn">
-    请在电脑浏览器打开，请确保已安装 Steam。
-</div>
-<div style="
-    margin-top:20px;
-    font-size:14px;
-    color:#e67e22;
-    line-height:1.6;
-">
-    ⚠️ 如果浏览器出现 <b>“此站点正在尝试打开 Steam”</b><br>
-    请勾选：<b>“始终允许 yxmod.cc 在关联的应用中打开此类链接”</b><br>
-    下次将自动打开，不会重复弹窗。
-</div>
-<footer>
-    YxMod © 2025   由 一心 & 飞鱼鱼 制作
-</footer>
-
+<body class="invite-page">
+<header class="wrap invite-top"><a class="brand" href="./index.html"><img src="./favicon.svg" width="38" height="38" alt=""><span>YxMod</span></a><a href="./index.html">返回官网</a></header>
+<main class="invite-body"><article class="invitation" aria-labelledby="invite-title">
+  <div class="card-header">
+    <svg class="room-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.5 16 5l12 8.5M7 12v15h18V12M13 27v-8h6v8"/><path d="M20 6V3h4v6"/></svg>
+    <h1 id="invite-title">Steam 房间邀请</h1>
+    <p id="invite-message">正在读取邀请链接…</p>
+    <noscript><p>请启用 JavaScript 后重新打开邀请。</p></noscript>
+  </div>
+  <div class="room-body" id="room-body" hidden>
+    <dl class="room-meta"><dt>房间编号</dt><dd id="room-number"></dd></dl>
+    <div class="room-actions"><a id="againBtn" class="button button-primary">再次打开 Steam</a><button class="button button-outline" type="button" id="copyBtn">复制房间链接</button></div>
+    <p class="copy-status" role="status" id="copy-status">请在装有 Steam 的电脑上打开。</p>
+    <input class="manual-copy" id="manual-copy" type="text" readonly aria-label="手动复制房间链接" hidden>
+  </div>
+  <div class="room-body" id="room-missing" hidden><a class="button button-outline" href="./index.html#community">前往玩家社区</a></div>
+</article></main>
+<footer class="wrap invite-bottom"><span>一心 &amp; 飞鱼鱼 · YxMod</span><nav aria-label="社区与赞助"><a href="./index.html#community">QQ 交流群</a><a href="https://discord.gg/fKz89kdUjZ" target="_blank" rel="noopener">Discord</a><a href="https://afdian.com/a/palworld_mc1_top" target="_blank" rel="noopener">爱发电</a><a href="https://www.patreon.com/cw/dudu211/membership" target="_blank" rel="noopener">Patreon</a></nav></footer>
 <script>
-    const urlParams = new URLSearchParams(location.search);
-
-    const app = urlParams.get("app");
-    const lobby = urlParams.get("lobby");
-    const user = urlParams.get("user");
-
-    if (!app || !lobby || !user) {
-        document.body.innerText = "参数错误：缺少 app / lobby / user";
-    } else {
-        const steamUrl = `steam://joinlobby/${app}/${lobby}/${user}`;
-
-        document.getElementById("info").innerText =
-            `App: ${app}\nLobby: ${lobby}\nUser: ${user}`;
-
-        // 自动跳转
-        location.href = steamUrl;
-
-        // 再次唤起按钮
-        document.getElementById("againBtn").onclick = () => {
-            location.href = steamUrl;
-        };
-
-        // 复制按钮
-        document.getElementById("copyBtn").onclick = async () => {
-            try {
-                await navigator.clipboard.writeText(steamUrl);
-                alert("已复制房间链接！");
-            } catch (e) {
-                alert("复制失败，请手动复制：" + steamUrl);
-            }
-        };
+'use strict';
+(() => {
+  const parameters = new URLSearchParams(location.search);
+  const ids = ['app','lobby','user'].map(key => parameters.get(key));
+  const message = document.getElementById('invite-message');
+  if (ids.some(id => !id || !/^\d+$/.test(id))) {
+    message.textContent = '这个邀请链接不完整，请房主重新发一次。';
+    document.getElementById('room-missing').hidden = false;
+    return;
+  }
+  const link = 'steam://joinlobby/' + ids.join('/');
+  document.getElementById('room-number').textContent = ids[1];
+  document.getElementById('againBtn').href = link;
+  document.getElementById('room-body').hidden = false;
+  message.textContent = '正在尝试打开 Steam。浏览器询问时，选择「打开 Steam」。';
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const feedback = document.getElementById('copy-status');
+    const manual = document.getElementById('manual-copy');
+    try {
+      await navigator.clipboard.writeText(link);
+      manual.hidden = true;
+      feedback.textContent = '房间链接已复制。';
+    } catch (_) {
+      feedback.textContent = '选中下方链接后手动复制。';
+      manual.value = link;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
     }
+  });
+  location.href = link;
+})();
 </script>
-
 </body>
 </html>

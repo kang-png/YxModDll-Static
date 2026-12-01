@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import re
 
+from site_files import SITE_FILES
+
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'docs'
 
@@ -52,6 +54,8 @@ def check_page(name):
 def main():
     page = check_page('index.html')
     history = check_page('history.html')
+    check_page('invite.html')
+    check_page('panorama.html')
     base = 'https://fxclient.oss-cn-beijing.aliyuncs.com/YxModDll/'
     downloads = [base + 'x64/YxMod-x64-Setup.exe', base + 'x64/YxModRelease-x64.zip', base + 'YxModRelease.zip']
     assert all(url in page.targets for url in downloads), 'Missing independent EXE / ZIP / x32 download'
@@ -65,9 +69,7 @@ def main():
         assert versions and len({version['blob'] for version in versions}) == len(versions)
         for version in versions:
             assert all(re.fullmatch('[0-9a-f]{40}', version[key]) for key in ('commit', 'blob', 'build'))
-    for name in ('index.html', 'site.css', 'site.js', 'favicon.svg', 'site-background.jpg',
-                 'install-guide-x64.png', 'install-guide.png', 'support-qr.jpg', 'invite.html',
-                 'history.html', 'history.css', 'history.js', 'history-versions.json'):
+    for name in SITE_FILES:
         assert (ROOT / name).read_bytes() == (SITE / name).read_bytes(), f'Root/docs mirror differs: {name}'
     print('Site assets, anchors, x64/x32 downloads, embedded DLL history and root/docs mirrors passed.')
 
