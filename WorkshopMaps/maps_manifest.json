@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "generated_at": "2026-12-10T09:00:35.025704+00:00",
+  "generated_at": "2026-12-11T10:33:11.286056+00:00",
   "source": "workshop_details.csv",
-  "source_count": 5676,
+  "source_count": 5675,
   "classification": "title and description keywords; categories may overlap",
   "files": [
     {
@@ -11,7 +11,7 @@
       "min_mb": 100,
       "max_mb": 300,
       "count": 1549,
-      "sha256": "ad6b7eb2199831c6ceeee87316e287be8e63febb63cc189d383592a681afbe3d"
+      "sha256": "9416c144f4b3b1d5a72cf10071360458c2fe9d4c4af49e8accf6916f07ea6ca9"
     },
     {
       "file": "maps_300_500.tsv",
@@ -19,7 +19,7 @@
       "min_mb": 300,
       "max_mb": 500,
       "count": 407,
-      "sha256": "c4f1a6bec19c695045796128efabd638df317c08fa90ae45b5524331ba315c52"
+      "sha256": "fc84c86785a753a97f37de09dda9247be796efb6370cc06b8e23916e81b2c7a1"
     },
     {
       "file": "maps_100_500.tsv",
@@ -27,7 +27,7 @@
       "min_mb": 100,
       "max_mb": 500,
       "count": 1956,
-      "sha256": "ce92245365c9cf1abf34ea1ecfca29ce90abd7726c5bb5f22ffe6f5f948138ba"
+      "sha256": "903ca425755b5e3032c35e834240b775a1e0cb48625c540403f8dda14a218c60"
     },
     {
       "file": "maps_500_plus.tsv",
@@ -35,7 +35,7 @@
       "min_mb": 500,
       "max_mb": null,
       "count": 257,
-      "sha256": "4bfb62342693195288762366dc63efab8b9e8268707849ec940d22190455fb3f"
+      "sha256": "cafbb4b346be2e50664a7288e1efccdfa0ad68cb9d654921c669dd4f442a01a3"
     },
     {
       "file": "maps_bhop.tsv",
@@ -43,8 +43,8 @@
       "category": "bhop",
       "min_mb": 0,
       "max_mb": null,
-      "count": 700,
-      "sha256": "0fdda84c3cee769750867d81360bcc3bceac2fc4103b2572768e6f4d9545da64"
+      "count": 699,
+      "sha256": "fff99576741dfd2f7fe062ea1da817bd9b807b3a182af635a80cec146b33d659"
     },
     {
       "file": "maps_puzzle.tsv",
@@ -53,7 +53,7 @@
       "min_mb": 0,
       "max_mb": null,
       "count": 178,
-      "sha256": "0b62fa093ee10992c9ad85973556c716bd619626f2467a8f3b69f0fd6404b528"
+      "sha256": "b90c794a565361475bcbf34d6973ce7afe24fa83f647227a4605e4873393caf7"
     },
     {
       "file": "maps_hide_seek.tsv",
@@ -62,7 +62,7 @@
       "min_mb": 0,
       "max_mb": null,
       "count": 118,
-      "sha256": "51d54b04a9745e4845af5ab570dd957d7be2c5c1e04c40444c506939ecff94de"
+      "sha256": "4eb3e3d926ba743c922a48b70bd2ac80097c28bc353628ee950fc0a850e8f782"
     },
     {
       "file": "maps_infection.tsv",
@@ -71,7 +71,7 @@
       "min_mb": 0,
       "max_mb": null,
       "count": 41,
-      "sha256": "70167a0a166b089a679954c58d76891795e197ac09a8f5a02c9b22705805c51f"
+      "sha256": "beceb521cf3899fc24df01818f22554be9f66129f9f0fe05ade18b27b0cc7ad2"
     },
     {
       "file": "maps_horror.tsv",
@@ -80,7 +80,7 @@
       "min_mb": 0,
       "max_mb": null,
       "count": 52,
-      "sha256": "7e02ca807e1e959aaa03d3bd64869da35e0d1db7a2b607b03f406081231c4e55"
+      "sha256": "980600c561b7a2873d73ce01ce1144f546cd61f74aa68833547b60f60a4b046a"
     },
     {
       "file": "maps_guess_song.tsv",
@@ -89,7 +89,7 @@
       "min_mb": 0,
       "max_mb": null,
       "count": 58,
-      "sha256": "e74f78818272846322080a9b80124c1879bbb245bd698f0e8d6a3643d3aab381"
+      "sha256": "44665695666fb5c12145347c96ece5d406a9fa344aebfa5d3e809dbbbfe12850"
     }
   ]
 }
